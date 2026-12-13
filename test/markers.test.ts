@@ -1507,3 +1507,94 @@ describe('v1.2: kind=goal + status=draft is valid', () => {
     expect(vr.errors.filter(e => e.message.includes('INV-GOAL-COMPLETION'))).toHaveLength(0);
   });
 });
+
+// ---------------------------------------------------------------------------
+// v1.3 conformance — hyphenated kinds in ID (FR7, spec v1.3.0)
+// Tests 26–29 per scry-spec test numbering; plus a mintId test.
+// ---------------------------------------------------------------------------
+
+describe('Test 26 (v1.3): hyphenated kind in id is valid', () => {
+  it('ID_REGEX accepts security-audit-finding.x~0123abcd', () => {
+    expect(ID_REGEX.test('security-audit-finding.x~0123abcd')).toBe(true);
+  });
+
+  it('validateMarker accepts id with hyphenated kind', () => {
+    const m = {
+      id: 'security-audit-finding.vuln-scanner~0123abcd',
+      kind: 'security-audit-finding',
+      summary: 'Vulnerability scan finding',
+      status: 'active',
+      weight: null,
+      tags: [],
+      rationale: '',
+      applies: '',
+      seededQuestions: [],
+      dependsOn: [],
+      implements: [],
+      supersedes: [],
+      satisfies: [],
+      extras: null,
+      extra: {},
+      file: 'test.md',
+      span: [0, 5] as [number, number],
+    };
+    const vr = validateMarker(m);
+    expect(vr.errors.filter(e => e.field === 'id')).toHaveLength(0);
+  });
+
+  it('parseMarkers parses an entry with a hyphenated kind id', () => {
+    const content = `<!-- @scry.entry
+id: security-audit-finding.vuln-scanner~0123abcd
+kind: security-audit-finding
+summary: Vulnerability scan finding
+status: active
+@scry.entry.end -->`;
+    const result = parseMarkers(content, 'test.md');
+    expect(result.entries).toHaveLength(1);
+    expect(result.entries[0].id).toBe('security-audit-finding.vuln-scanner~0123abcd');
+    expect(result.diagnostics.filter(d => d.level === 'error')).toHaveLength(0);
+  });
+});
+
+describe('Test 27 (v1.3): leading hyphen in kind segment is invalid', () => {
+  it('ID_REGEX rejects -audit.x~0123abcd', () => {
+    expect(ID_REGEX.test('-audit.x~0123abcd')).toBe(false);
+  });
+});
+
+describe('Test 28 (v1.3): trailing hyphen in kind segment is invalid', () => {
+  it('ID_REGEX rejects audit-.x~0123abcd', () => {
+    expect(ID_REGEX.test('audit-.x~0123abcd')).toBe(false);
+  });
+});
+
+describe('Test 29 (v1.3): doubled hyphen in kind segment is invalid', () => {
+  it('ID_REGEX rejects audit--finding.x~0123abcd', () => {
+    expect(ID_REGEX.test('audit--finding.x~0123abcd')).toBe(false);
+  });
+});
+
+describe('v1.3: mintId with hyphenated kind preserves hyphens', () => {
+  it('kind=security-audit-finding produces id with that kind segment', () => {
+    const id = mintId('security-audit-finding', 'scan-result', 'fixed-content');
+    // id should start with security-audit-finding.
+    expect(id.startsWith('security-audit-finding.')).toBe(true);
+    // full id must pass ID_REGEX
+    expect(ID_REGEX.test(id)).toBe(true);
+  });
+
+  it('mintId collapses doubled hyphens in kind', () => {
+    const id = mintId('audit--finding', 'x', 'fixed-content');
+    expect(id.startsWith('audit-finding.')).toBe(true);
+  });
+
+  it('mintId trims leading hyphens in kind', () => {
+    const id = mintId('-audit', 'x', 'fixed-content');
+    expect(id.startsWith('audit.')).toBe(true);
+  });
+
+  it('mintId trims trailing hyphens in kind', () => {
+    const id = mintId('audit-', 'x', 'fixed-content');
+    expect(id.startsWith('audit.')).toBe(true);
+  });
+});

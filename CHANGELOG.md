@@ -5,6 +5,33 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] — 2026-12-13
+
+### Conformance
+
+- **scry-spec v1.3.0** — declares conformance against the new spec head.
+- **FR7 (hyphenated kinds)** — the kind segment of an artifact id may now
+  contain single hyphens between lowercase words. `security-audit-finding`
+  is a valid kind; `-audit`, `audit-`, and `audit--finding` remain invalid.
+  Digits in kind continue to be invalid.
+- **B2 conformance fixture** — `test/conformance/pinned-version.ts` bumped
+  to `v1.3.0`.
+
+### Changed
+
+- `ID_REGEX` updated: kind segment `[a-z]+` → `[a-z]+(-[a-z]+)*`.
+  Full pattern: `^[a-z]+(-[a-z]+)*\.[a-z0-9-]+~[a-f0-9]{8}$`.
+- `mintId(kind, name, content?)`: kind sanitization updated to preserve
+  single hyphens between words. Doubles collapsed; leading/trailing trimmed.
+  Digits stripped (invalid in kind).
+
+### Tests
+
+- 7 new tests: Tests 26–29 (ID_REGEX accept/reject for hyphenated/malformed
+  kinds), parseMarkers round-trip for hyphenated kind, and 4 mintId tests
+  (preserve hyphens, collapse doubles, trim leading, trim trailing).
+  Total: 92/92 passing.
+
 ## [1.2.0] — 2026-12-13
 
 ### Conformance

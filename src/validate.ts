@@ -70,7 +70,7 @@ function validateEntry(
   } else if (!ID_REGEX.test(m.id)) {
     errors.push({
       field: 'id',
-      message: `id "${m.id}" does not match required format {kind}.{name}~{hash} (^[a-z]+\\.[a-z0-9-]+~[a-f0-9]{8}$)`,
+      message: `id "${m.id}" does not match required format {kind}.{name}~{hash} (^[a-z]+(-[a-z]+)*\\.[a-z0-9-]+~[a-f0-9]{8}$)`,
     });
   }
 

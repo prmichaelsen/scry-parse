@@ -47,13 +47,18 @@ export type Predicate = (typeof PREDICATES)[number];
  * test suite (test/conformance/) to verify the pinned-version fixture
  * matches what the parser actually targets.
  */
-export const SCRY_SPEC_VERSION = 'v1.2.0';
+export const SCRY_SPEC_VERSION = 'v1.3.0';
 
 /**
  * Validation regex for the full artifact id: {kind}.{name}~{hash}
- * FR7: ^[a-z]+\.[a-z0-9-]+~[a-f0-9]{8}$
+ * FR7 (v1.3.0): ^[a-z]+(-[a-z]+)*\.[a-z0-9-]+~[a-f0-9]{8}$
+ *
+ * The kind segment may contain single hyphens between lowercase words,
+ * enabling custom kinds like `security-audit-finding`. Digits in kind
+ * remain invalid. Doubled hyphens, leading hyphens, and trailing
+ * hyphens are invalid.
  */
-export const ID_REGEX = /^[a-z]+\.[a-z0-9-]+~[a-f0-9]{8}$/;
+export const ID_REGEX = /^[a-z]+(-[a-z]+)*\.[a-z0-9-]+~[a-f0-9]{8}$/;
 
 /**
  * Validation regex for anchor-id: {name}~{hash} (no dot before tilde)
