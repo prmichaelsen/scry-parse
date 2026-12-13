@@ -5,6 +5,42 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] — 2026-12-13
+
+### Conformance
+
+- **scry-spec v1.2.0** — declares conformance against the new spec head.
+- **FR8 (kind=goal)** — `goal` added to `BASELINE_KINDS`. Goal markers parse
+  without an "unknown kind" warning.
+- **FR12 (satisfies predicate)** — `satisfies` added to `PREDICATES` and to
+  `EntryMarker`. Array form only; scalar form is a hard parse error (same
+  rule as `implements`/`supersedes`/`depends_on`).
+- **INV-GOAL-COMPLETION** — `validateMarker` rejects `kind: goal` + `status: met`
+  with a hard error. `status: met` on a goal must be computed by the
+  satisfies-predicate engine, not hand-authored.
+- **B2 conformance fixtures** — `test/conformance/baseline-kinds.ts`,
+  `predicates.ts`, and `pinned-version.ts` updated to v1.2.0.
+
+### Added
+
+- `EntryMarker.satisfies: string[]` — array of scry IDs this artifact
+  satisfies. `[]` when the field is absent or empty. Scalar form emits a
+  parse error and the entry is rejected.
+- `'goal'` added to `BASELINE_KINDS` exported constant.
+- `'satisfies'` added to `PREDICATES` exported constant.
+
+### Backward compatibility
+
+Additive change. Existing markers without `satisfies` parse identically.
+Markers using `kind: goal` will now parse without a warning and are subject
+to INV-GOAL-COMPLETION validation.
+
+### Tests
+
+- 5 new tests covering: goal baseline kind, satisfies array field, satisfies
+  scalar rejection, INV-GOAL-COMPLETION (goal+met rejected), goal+draft valid.
+  Total: 82/82 passing.
+
 ## [Unreleased] — Conformance bump to scry-spec v1.1.2
 
 Two bundled doc-only conformance bumps since the last release (v1.1.0).

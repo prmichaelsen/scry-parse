@@ -1391,3 +1391,119 @@ my_custom: "still unknown"
     expect(e.extra['my_custom']).toBe('still unknown');
   });
 });
+
+// ---------------------------------------------------------------------------
+// v1.2 conformance — kind=goal baseline kind (FR8), satisfies predicate (FR12),
+// INV-GOAL-COMPLETION
+// ---------------------------------------------------------------------------
+
+describe('v1.2: kind=goal parses as a baseline kind', () => {
+  it('parses a well-formed goal marker without warnings for unknown kind', () => {
+    const content = `<!-- @scry.entry
+id: goal.ship-auth~abcd1234
+kind: goal
+summary: Ship the auth system
+status: active
+@scry.entry.end -->`;
+    const result = parseMarkers(content, 'test.md');
+    expect(result.entries).toHaveLength(1);
+    const e = result.entries[0];
+    expect(e.kind).toBe('goal');
+    // No "not in baseline kinds" warning
+    const kindWarnings = result.diagnostics.filter(
+      d => d.level === 'warning' && d.field !== undefined && /kind/i.test(d.message),
+    );
+    expect(kindWarnings).toHaveLength(0);
+  });
+});
+
+describe('v1.2: satisfies field parses as array and is exposed', () => {
+  it('exposes satisfies as a string array on EntryMarker', () => {
+    const content = `<!-- @scry.entry
+id: task.write-tests~abcd1234
+kind: task
+summary: Write auth tests
+status: active
+satisfies:
+  - goal.ship-auth~abcd1234
+  - goal.harden-security~bcde2345
+@scry.entry.end -->`;
+    const result = parseMarkers(content, 'test.md');
+    expect(result.entries).toHaveLength(1);
+    const e = result.entries[0];
+    expect(e.satisfies).toEqual(['goal.ship-auth~abcd1234', 'goal.harden-security~bcde2345']);
+    expect(result.diagnostics.filter(d => d.level === 'error')).toHaveLength(0);
+  });
+});
+
+describe('v1.2: satisfies as scalar is rejected (FR11.4 strict array)', () => {
+  it('emits an error and rejects the entry when satisfies is a scalar', () => {
+    const content = `<!-- @scry.entry
+id: task.write-tests~abcd1234
+kind: task
+summary: Write auth tests
+status: active
+satisfies: goal.ship-auth~abcd1234
+@scry.entry.end -->`;
+    const result = parseMarkers(content, 'test.md');
+    // Scalar satisfies → entry rejected
+    expect(result.entries).toHaveLength(0);
+    const errors = result.diagnostics.filter(d => d.level === 'error');
+    expect(errors.length).toBeGreaterThanOrEqual(1);
+    expect(errors.some(e => e.message.includes('satisfies'))).toBe(true);
+  });
+});
+
+describe('v1.2: INV-GOAL-COMPLETION — kind=goal + status=met is invalid', () => {
+  it('validateMarker returns error for goal+met combination', () => {
+    const goalMarker = {
+      id: 'goal.ship-auth~abcd1234',
+      kind: 'goal',
+      summary: 'Ship the auth system',
+      status: 'met',
+      weight: null,
+      tags: [],
+      rationale: '',
+      applies: '',
+      seededQuestions: [],
+      dependsOn: [],
+      implements: [],
+      supersedes: [],
+      satisfies: [],
+      extras: null,
+      extra: {},
+      file: 'test.md',
+      span: [0, 5] as [number, number],
+    };
+    const vr = validateMarker(goalMarker);
+    expect(vr.ok).toBe(false);
+    expect(vr.errors.some(e => e.message.includes('INV-GOAL-COMPLETION'))).toBe(true);
+  });
+});
+
+describe('v1.2: kind=goal + status=draft is valid', () => {
+  it('validateMarker accepts goal with draft status', () => {
+    const goalMarker = {
+      id: 'goal.ship-auth~abcd1234',
+      kind: 'goal',
+      summary: 'Ship the auth system',
+      status: 'draft',
+      weight: null,
+      tags: [],
+      rationale: '',
+      applies: '',
+      seededQuestions: [],
+      dependsOn: [],
+      implements: [],
+      supersedes: [],
+      satisfies: [],
+      extras: null,
+      extra: {},
+      file: 'test.md',
+      span: [0, 5] as [number, number],
+    };
+    const vr = validateMarker(goalMarker);
+    expect(vr.ok).toBe(true);
+    expect(vr.errors.filter(e => e.message.includes('INV-GOAL-COMPLETION'))).toHaveLength(0);
+  });
+});
