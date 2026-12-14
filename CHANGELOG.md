@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.1] — 2026-12-14
+
+### Release
+
+- First npm release of the v1.2.0 and v1.3.0 changes. Both of those tags
+  failed to publish (expired npm token), so 1.2.0 and 1.3.0 were never on
+  npm; 1.3.1 contains everything in them.
+- Publishing now uses npm trusted publishing (GitHub Actions OIDC) with
+  provenance. The `NPM_TOKEN` secret is no longer used.
+
 ## [1.3.0] — 2026-12-13
 
 ### Conformance
