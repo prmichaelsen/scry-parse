@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Tests
+
+- Added scry-spec v1.3.3 Tests 35 to 37 (FR1 "Closing Sentinel Line"):
+  trailing text after `@scry.bind.end` does not close a block, the
+  sentinel inside a prose line does not close, and `-->` / `*/` after the
+  sentinel are host delimiters, not trailing text. The parser already
+  conformed (it compares the stripped line with the bare sentinel); no
+  source change.
+
 ## [1.3.1] — 2026-12-14
 
 ### Release
