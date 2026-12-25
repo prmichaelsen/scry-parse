@@ -114,13 +114,14 @@ function validateEntry(
     errors.push({ field: 'weight', message: `weight ${m.weight} is out of range [0.0, 1.0]` });
   }
 
-  // INV-GOAL-COMPLETION (scry-spec v1.2): hand-edited status=met on kind=goal
-  // is rejected at write-time by validating implementations. Non-validating
-  // parse preserves as-is per FR8/FR9; this rule fires only on validateMarker.
-  if (m.kind === 'goal' && m.status === 'met') {
+  // INV-GOAL-COMPLETION (scry-spec v1.2, widened v1.3.1): a goal marker stores
+  // exactly `draft` or `abandoned`; every other value is view-computed or
+  // invalid. Parsing preserves the value as-is (FR8); only validateMarker rejects.
+  // An empty status is already reported by the FR9 check above.
+  if (m.kind === 'goal' && m.status?.trim() && m.status !== 'draft' && m.status !== 'abandoned') {
     errors.push({
       field: 'status',
-      message: 'INV-GOAL-COMPLETION: status "met" on kind "goal" must be set by the satisfies-predicate engine, not hand-authored',
+      message: `INV-GOAL-COMPLETION: status "${m.status}" is invalid on kind "goal" — only "draft" or "abandoned" may be authored`,
     });
   }
 }

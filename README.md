@@ -1,6 +1,6 @@
 # scry-parse
 
-TypeScript parser for [scry-spec v1.1.2](https://github.com/prmichaelsen/scry-spec) markers.
+TypeScript parser for [scry-spec v1.3.3](https://github.com/prmichaelsen/scry-spec) markers.
 
 Parse, validate, and mint `@scry.entry`, `@scry.anchor`, and `@scry.bind` markers from any source file.
 
@@ -119,15 +119,15 @@ interface BindingMarker {
 ```typescript
 import { BASELINE_KINDS, BASELINE_STATUSES } from '@prmichaelsen/scry-parse';
 
-BASELINE_KINDS   // ['design', 'pattern', 'spec', 'lesson', 'internal', 'task', 'milestone', 'report', 'audit', 'research', 'code']
+BASELINE_KINDS   // ['design', 'pattern', 'spec', 'lesson', 'internal', 'task', 'milestone', 'report', 'audit', 'research', 'code', 'goal']
 BASELINE_STATUSES // ['draft', 'active', 'deprecated']
 ```
 
 ## Spec conformance
 
-Implements [scry-spec v1.1.2](https://github.com/prmichaelsen/scry-spec) (FR1–FR14 + FR4.A/FR4.B/FR11.4/FR11.6/FR11.7 as clarified in v1.0.2–v1.1.2):
+Implements [scry-spec v1.3.3](https://github.com/prmichaelsen/scry-spec) (FR1–FR14 + FR4.A/FR4.B/FR11.4/FR11.6/FR11.7):
 
-- ✅ FR1: Declarative marker sentinel syntax (5 line-comment + 5 block-comment styles)
+- ✅ FR1: Declarative marker sentinel syntax (5 line-comment + 5 block-comment styles); a closing sentinel line is the bare sentinel plus host delimiters (spec v1.3.3)
 - ✅ FR2: Binding marker format (single-line + block form, mutual exclusion)
 - ✅ FR3: Positional exclusion (bindings inside declarative spans excluded)
 - ✅ FR4: Entry marker body (required fields, required-empty-allowed, optional)
@@ -135,7 +135,7 @@ Implements [scry-spec v1.1.2](https://github.com/prmichaelsen/scry-spec) (FR1–
   - ✅ FR4.B (spec v1.1.0): Structured `extras` metadata field — flat string-keyed map of `string | number | boolean | null` scalars. Recognized as a known field; preserved structurally via `EntryMarker.extras`. Diagnostics emitted (informational) for empty map, non-mapping shape, nested map / list values, and serialized size above the 4096-byte cap. Payload never truncated.
 - ✅ FR5: Anchor marker body
 - ✅ FR6: Binding references (loose and strict modes, comma expansion, artifact-level)
-- ✅ FR7: ID format validation
+- ✅ FR7: ID format validation, including hyphenated kinds (spec v1.3.0)
 - ✅ FR8: Kind enumeration (unknown kinds preserved as-authored)
 - ✅ FR9: Status (unknown values preserved as-authored)
 - ✅ FR10: Extension philosophy (unknown fields preserved)
@@ -143,7 +143,8 @@ Implements [scry-spec v1.1.2](https://github.com/prmichaelsen/scry-spec) (FR1–
   - ✅ FR11.4: Relationship fields (`implements`, `supersedes`, `depends_on`) enforce array form; scalar is a parse error (spec v1.0.3)
   - ✅ FR11.6: Host-comment closer stripping in `@scry.bind` single-line comment fields (spec v1.0.4)
   - ✅ FR11.7: Inert context detection — markers inside fenced code blocks, inline code, and JS/TS template literals produce zero records and zero diagnostics (spec v1.0.2)
-- ✅ FR12: Relationship semantics (depends_on extracted)
+- ✅ FR12: Relationship semantics (`depends_on`, `implements`, `supersedes`, `satisfies`)
+- ✅ INV-GOAL-COMPLETION: `validateMarker` accepts only `draft` or `abandoned` on `kind: goal` (spec v1.3.1)
 - ✅ FR13: Binding semantics (any-to-any allowed)
 - ✅ FR14: Soft references (not parsed — spec-correct)
 

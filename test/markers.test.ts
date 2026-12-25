@@ -1481,6 +1481,32 @@ describe('v1.2: INV-GOAL-COMPLETION — kind=goal + status=met is invalid', () =
   });
 });
 
+describe('v1.3.1: INV-GOAL-COMPLETION is an allowlist of draft and abandoned', () => {
+  const validateGoal = (status: string) => {
+    const { entries } = parseMarkers(
+      `<!-- @scry.entry
+id: goal.ship-auth~abcd1234
+kind: goal
+summary: Ship the auth system
+status: ${status}
+@scry.entry.end -->`,
+      'test.md',
+    );
+    expect(entries[0].status).toBe(status); // parse preserves as-authored
+    return validateMarker(entries[0]);
+  };
+
+  it.each(['draft', 'abandoned'])('accepts status=%s', status => {
+    expect(validateGoal(status).ok).toBe(true);
+  });
+
+  it.each(['active', 'active-blocked', 'met', 'deprecated'])('rejects status=%s', status => {
+    const vr = validateGoal(status);
+    expect(vr.ok).toBe(false);
+    expect(vr.errors.some(e => e.message.includes('INV-GOAL-COMPLETION'))).toBe(true);
+  });
+});
+
 describe('v1.2: kind=goal + status=draft is valid', () => {
   it('validateMarker accepts goal with draft status', () => {
     const goalMarker = {

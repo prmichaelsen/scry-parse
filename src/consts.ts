@@ -47,7 +47,7 @@ export type Predicate = (typeof PREDICATES)[number];
  * test suite (test/conformance/) to verify the pinned-version fixture
  * matches what the parser actually targets.
  */
-export const SCRY_SPEC_VERSION = 'v1.3.0';
+export const SCRY_SPEC_VERSION = 'v1.3.3';
 
 /**
  * Validation regex for the full artifact id: {kind}.{name}~{hash}

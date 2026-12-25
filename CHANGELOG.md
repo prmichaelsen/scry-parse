@@ -5,7 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.3.3] — 2026-12-25
+
+### Conformance
+
+- **scry-spec v1.3.3** — declares conformance against the new spec head.
+  v1.3.2 is a clarification of FR9 with no parser change.
+
+### Fixed
+
+- `validateMarker` now applies INV-GOAL-COMPLETION as widened in scry-spec
+  v1.3.1: a `kind: goal` marker is valid only with status `draft` or
+  `abandoned`. Before, only `met` was rejected, so `active` and
+  `active-blocked` passed. Parsing still preserves the authored value.
 
 ### Tests
 
